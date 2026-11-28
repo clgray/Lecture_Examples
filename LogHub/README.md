@@ -3,9 +3,7 @@
 Система сбора и обработки логов — сквозной проект практикума «Паттерны программирования» (кафедра КБ-2).
 Вариант 11: метрики Prometheus; приёмники — in-memory и консоль; особое требование — агрегация по окну.
 
-![loghub](https://github.com/<ваш-логин>/Lecture_Examples/actions/workflows/loghub.yml/badge.svg?branch=develop)
-
-> Замените `<ваш-логин>` на логин вашего аккаунта GitHub — иначе бейдж покажет «not found».
+![loghub](https://github.com/andr2126-mod/patterns_var11/actions/workflows/loghub.yml/badge.svg?branch=develop)
 
 ## Запуск
 
