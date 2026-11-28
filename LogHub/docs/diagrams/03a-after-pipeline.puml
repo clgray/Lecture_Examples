@@ -1,0 +1,92 @@
+@startuml
+title После рефакторинга (1/2): конвейер LogHub
+skinparam classAttributeIconSize 0
+
+class Program <<композиционный корень>>
+
+class SettingsLoader {
+  + Load() : LogHubSettings
+}
+class ConfigParser <<static>> {
+  + Parse(lines) : Dictionary
+}
+class LogHubSettings {
+  + Sink : string
+  + MinSeverity : string
+  + Format : string
+  + Connection : string
+}
+
+class LogPipeline {
+  + Run() : PipelineStats
+}
+class PipelineStats <<record>> {
+  + Written : int
+  + Skipped : int
+}
+
+interface ILogSource {
+  + ReadLines() : IEnumerable<string>
+}
+class FileLogSource
+class InMemoryLogSource
+
+interface ILogParser {
+  + TryParse(line, out record) : bool
+}
+class PipeDelimitedLogParser
+
+interface ILogFilter {
+  + Passes(record) : bool
+}
+class MinSeverityFilter
+class SeverityScale <<static>> {
+  + ToLevel(severity) : int
+}
+
+interface ILogFormatter {
+  + Name : string
+  + Format(record) : string
+}
+class PlainFormatter
+class JsonFormatter
+class CsvFormatter
+class RawMessageFormatter
+class FormatterRegistry {
+  + Get(name) : ILogFormatter
+}
+
+interface ILogSink <<IDisposable>> {
+  + Write(record, text)
+}
+
+Program ..> SettingsLoader
+Program ..> FormatterRegistry
+Program ..> LogPipeline : создаёт
+SettingsLoader ..> ConfigParser
+SettingsLoader ..> LogHubSettings
+
+LogPipeline o--> ILogSource
+LogPipeline o--> ILogParser
+LogPipeline o--> ILogFilter
+LogPipeline o--> ILogFormatter
+LogPipeline o--> ILogSink
+LogPipeline ..> PipelineStats
+
+FileLogSource .up.|> ILogSource
+InMemoryLogSource .up.|> ILogSource
+PipeDelimitedLogParser .up.|> ILogParser
+MinSeverityFilter .up.|> ILogFilter
+MinSeverityFilter ..> SeverityScale
+PlainFormatter .up.|> ILogFormatter
+JsonFormatter .up.|> ILogFormatter
+CsvFormatter .up.|> ILogFormatter
+RawMessageFormatter .up.|> ILogFormatter
+FormatterRegistry o--> ILogFormatter
+
+note bottom of ILogParser
+  Интерфейсы ILogParser, ILogFilter, ILogFormatter, ILogSink
+  работают с доменным классом LogRecord (Date, Severity, Message);
+  стрелки к нему опущены, чтобы схема читалась.
+end note
+@enduml

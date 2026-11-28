@@ -1,0 +1,54 @@
+@startuml
+title ЛР: до рефакторинга — LogProcessingModule (god-класс)
+skinparam classAttributeIconSize 0
+
+class LogProcessingModule {
+  - _configPath : string = "loghub.config"
+  - _config : Dictionary<string,string>
+  - _connection : FakeDbConnection
+  - _fileWriter : StreamWriter
+  - _written : int
+  - _skipped : int
+  + Run(logPath)
+  - LoadConfig()          // причина 1: формат конфигурации
+  - OpenSinks()           // причина 2: хранилище; switch №1
+  - ParseLine(line)       // причина 3: формат логов
+  - Format(record)        // причина 4: формат вывода; switch №2
+  - Write(record)         // причина 5: приёмники; switch №3
+  - {static} SeverityToInt(s) // причина 6: шкала уровней; switch №4
+}
+class LogRecord {
+  + Date : DateTime
+  + Severity : string
+  + Message : string
+}
+interface ILogSink <<«универсальный»>> {
+  + Write(text)
+  + Flush()
+  + BeginTransaction()
+  + Commit()
+  + Rollback()
+  + Rotate()
+  + GetFileSize() : long
+  + SetConsoleColor(color)
+}
+class FakeDbConnection <<internal>> {
+  + Open()
+  + Execute(sql, date, severity, text)
+  + Close()
+}
+class File <<static, System.IO>>
+class Console <<static, System>>
+class StreamWriter <<System.IO>>
+
+LogProcessingModule ..> LogRecord : создаёт
+LogProcessingModule --> FakeDbConnection : new, Open, Close
+LogProcessingModule --> StreamWriter : new, Flush, Dispose
+LogProcessingModule ..> File : Exists, ReadAllLines, ReadLines
+LogProcessingModule ..> Console : цвет, WriteLine
+note right of ILogSink
+  Нигде не используется модулем,
+  но любой приёмник был бы вынужден
+  реализовать все 8 методов.
+end note
+@enduml

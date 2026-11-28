@@ -1,0 +1,74 @@
+@startuml
+title После рефакторинга (2/2): приёмники и их выбор без switch
+skinparam classAttributeIconSize 0
+
+class Program <<композиционный корень>>
+
+interface ILogSink <<IDisposable>> {
+  + Write(record, text)
+}
+interface ILogSinkFactory {
+  + Name : string
+  + Create(settings) : ILogSink
+}
+class SinkRegistry {
+  + Names : IReadOnlyCollection<string>
+  + Create(settings) : ILogSink
+  + {static} Discover(assembly) : SinkRegistry
+}
+class TypeDiscovery <<static>> {
+  + CreateAll<T>(assembly) : List<T>
+}
+
+class ConsoleSink
+class FileSink
+class DatabaseSink
+class InMemorySink
+
+class ConsoleSinkFactory
+class FileSinkFactory
+class DatabaseSinkFactory
+class InMemorySinkFactory
+
+interface IDatabaseConnection {
+  + Open()
+  + Execute(sql, timestamp, severity, text)
+  + Close()
+}
+class StubDatabaseConnection
+
+interface IConsoleOutput {
+  + ForegroundColor : ConsoleColor
+  + WriteLine(text)
+}
+class SystemConsole
+
+class LogHubSettings
+
+Program ..> SinkRegistry
+SinkRegistry o--> ILogSinkFactory
+SinkRegistry ..> TypeDiscovery : Discover
+ILogSinkFactory ..> ILogSink : создаёт
+ILogSinkFactory ..> LogHubSettings
+
+ConsoleSinkFactory .up.|> ILogSinkFactory
+FileSinkFactory .up.|> ILogSinkFactory
+DatabaseSinkFactory .up.|> ILogSinkFactory
+InMemorySinkFactory .up.|> ILogSinkFactory
+
+ConsoleSink .up.|> ILogSink
+FileSink .up.|> ILogSink
+DatabaseSink .up.|> ILogSink
+InMemorySink .up.|> ILogSink
+
+ConsoleSink o--> IConsoleOutput
+DatabaseSink o--> IDatabaseConnection
+StubDatabaseConnection .up.|> IDatabaseConnection
+StubDatabaseConnection o--> IConsoleOutput
+SystemConsole .up.|> IConsoleOutput
+
+note bottom of InMemorySink
+  InMemorySink и InMemorySinkFactory добавлены отдельным коммитом:
+  только новые файлы, существующие не правились (критерий OCP).
+end note
+@enduml
