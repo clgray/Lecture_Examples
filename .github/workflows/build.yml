@@ -4,6 +4,7 @@ name: build
 # Лабораторная работа с красным CI на проверку не принимается.
 
 on:
+  workflow_dispatch:
   push:
     branches: [ main, develop, 'feature/**' ]
   pull_request:
