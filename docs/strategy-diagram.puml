@@ -1,0 +1,31 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Employee {
+  - name: string
+  - id: int
+}
+
+interface IEmployeeSorting {
+  + Sort(employees: List<Employee>): List<Employee>
+}
+
+class EmployeeById {
+  + Sort(employees: List<Employee>): List<Employee>
+}
+
+class EmployeeByName {
+  + Sort(employees: List<Employee>): List<Employee>
+}
+
+class EmployeeRunner {
+  - sortingStrategy: IEmployeeSorting
+  + SetStrategy(strategy: IEmployeeSorting): void
+  + Run(): void
+}
+
+IEmployeeSorting <|.. EmployeeById
+IEmployeeSorting <|.. EmployeeByName
+EmployeeRunner o--> IEmployeeSorting
+
+@enduml
