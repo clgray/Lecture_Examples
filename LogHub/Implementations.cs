@@ -6,16 +6,16 @@ namespace LogHub
     {
         public LogEntry Parse(string rawString)
         {
-            if (string.IsNullOrWhiteSpace(rawString)) return null;
+            if (string.IsNullOrWhiteSpace(rawString)) return null!;
             
             var parts = rawString.Split(':', 2);
-            if (parts.Length < 2) return null;
+            if (parts.Length < 2) return null!;
 
             if (Enum.TryParse<LogSeverity>(parts[0].Trim(), true, out var severity))
             {
                 return new LogEntry { Severity = severity, Message = parts[1].Trim() };
             }
-            return null;
+            return null!;
         }
     }
 

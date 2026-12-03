@@ -4,7 +4,7 @@ namespace LogHub
 {
     public class ClassicConfigService : IConfigService
     {
-        private static ClassicConfigService _instance;
+        private static ClassicConfigService? _instance;
         private readonly Dictionary<string, string> _settings = new Dictionary<string, string>();
 
         // Приватный конструктор
@@ -20,7 +20,7 @@ namespace LogHub
             return _instance;
         }
 
-        public string GetValue(string key)
+        public string? GetValue(string key)
         {
             return _settings.TryGetValue(key, out var value) ? value : null;
         }

@@ -6,7 +6,7 @@ namespace LogHub
     {
         private readonly Dictionary<string, string> _settings = new Dictionary<string, string>();
 
-        public string GetValue(string key)
+        public string? GetValue(string key)
         {
             return _settings.TryGetValue(key, out var value) ? value : null;
         }

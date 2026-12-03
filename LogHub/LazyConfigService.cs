@@ -16,7 +16,7 @@ namespace LogHub
 
         public string GetValue(string key)
         {
-            return _settings.TryGetValue(key, out var value) ? value : null;
+            return _settings.TryGetValue(key, out var value) ? value : null!;
         }
 
         public void SetValue(string key, string value)
